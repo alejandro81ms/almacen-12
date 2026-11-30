@@ -3,9 +3,14 @@ package com.alejandro.almacen.utils;
 import com.alejandro.almacen.exceptions.DatoInvalidoException;
 
 public class StringCustomUtils {
-    public static void validarNoVacio(String texto, String mensaje){
-        if (texto == null || texto.isBlank())
+    public static boolean esNuloOVacio(String texto) {
+        return texto == null || texto.isBlank();
+    }
+
+    public static void validarNoVacio(String texto, String mensaje) {
+        if (esNuloOVacio(texto)) {
             throw new DatoInvalidoException(mensaje);
+        }
     }
 
     public static void validarTamanio(String texto, Integer min, Integer max, String mensaje) {

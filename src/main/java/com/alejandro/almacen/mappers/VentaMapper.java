@@ -10,7 +10,6 @@ import com.alejandro.almacen.entities.Venta;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -33,10 +32,10 @@ public class VentaMapper {
         );
     }
 
-    public Venta requestAEntidad(VentaRequest request, LocalDate fecha, Sucursal sucursal){
+    public Venta requestAEntidad(VentaRequest request, Sucursal sucursal){
         return request == null
                 ? null
-                :Venta.crear(fecha, sucursal);
+                :Venta.crear(sucursal);
     }
 
 

@@ -5,9 +5,12 @@ import com.alejandro.almacen.dto.productos.ProductoRequest;
 import com.alejandro.almacen.dto.productos.ProductoResponse;
 import com.alejandro.almacen.entities.Producto;
 import com.alejandro.almacen.enums.Categoria;
+import com.alejandro.almacen.exceptions.DatoInvalidoException;
 import com.alejandro.almacen.exceptions.RecursoNoEncontradoException;
 import com.alejandro.almacen.mappers.ProductoMapper;
 import com.alejandro.almacen.repositories.ProductoRepository;
+import com.alejandro.almacen.utils.StringCustomUtils;
+import com.alejandro.almacen.utils.ValoresNumericosUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -33,18 +36,39 @@ public class ProductoServiceImpl implements ProductoService {
 
         log.info("Listando todos los productos...");
 
-        Categoria categoriaFiltro = (categoria == null || categoria.isBlank())
+        validarRangoPrecios(precioMin, precioMax);
+
+        Categoria categoriaFiltro = StringCustomUtils.esNuloOVacio(categoria)
                 ? null
                 : Categoria.obtenerCategoriaPorDescripcion(categoria.trim());
 
-        String nombreFiltro = nombre == null || nombre.isBlank()
+        String nombreFiltro = StringCustomUtils.esNuloOVacio(nombre)
                 ? null
                 : nombre.trim();
+
 
         return productoRepository.listar(nombreFiltro, categoriaFiltro, precioMin, precioMax)
                 .stream()
                 .map(productoMapper::entidadAResponse)
                 .toList();
+    }
+
+    private void validarRangoPrecios(BigDecimal precioMin, BigDecimal precioMax) {
+        if (precioMin != null) {
+            ValoresNumericosUtils.validarBigDecimalPositivo(
+                    precioMin, "El precio mínimo debe ser positivo");
+        }
+
+        if (precioMax != null) {
+            ValoresNumericosUtils.validarBigDecimalPositivo(
+                    precioMax, "El precio máximo debe ser positivo");
+        }
+
+        if (precioMin != null && precioMax != null
+                && precioMin.compareTo(precioMax) >= 0) {
+            throw new DatoInvalidoException(
+                    "El precio mínimo debe ser menor que el precio máximo");
+        }
     }
 
 

@@ -56,21 +56,12 @@ public class Venta {
 
     }
 
-    public static void validarDatos(LocalDate fecha, Sucursal sucursal){
 
-        if (fecha == null)
-            throw new DatoInvalidoException("La fecha es requerida");
-
+    public static Venta crear(Sucursal sucursal){
         if (sucursal == null)
             throw new DatoInvalidoException("La sucursal es requerida");
-    }
-
-    public static Venta crear(
-            LocalDate fecha, Sucursal sucursal
-    ){
-        validarDatos(fecha, sucursal);
         return Venta.builder()
-                .fecha(fecha)
+                .fecha(LocalDate.now())
                 .sucursal(sucursal)
                 .estadoVenta(EstadoVenta.REGISTRADA)
                 .detalleVentas(new ArrayList<>())
@@ -78,12 +69,10 @@ public class Venta {
     }
 
     public BigDecimal calcularTotal(){
-        BigDecimal total = BigDecimal.ZERO;
 
-        for (DetalleVenta detalle : detalleVentas){
-            total = total.add(detalle.calcularSubtotal());
-        }
-        return  total;
+        return  detalleVentas.stream()
+                .map(DetalleVenta::calcularSubtotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
 }

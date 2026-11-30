@@ -70,17 +70,17 @@ public class Producto {
     public void aumentarCantidad(int cantidad) {
         ValoresNumericosUtils.validarEnteroPositivo(
                 cantidad,
-                "la cantidad debe ser positiva");
+                "La cantidad debe ser positiva");
         this.cantidad += cantidad;
     }
 
     public void descontarCantidad(int cantidad) {
         ValoresNumericosUtils.validarEnteroPositivo(
                 cantidad,
-                "la cantidad debe ser positiva");
+                "La cantidad debe ser positiva");
 
         if (cantidad > this.cantidad)
-            throw new DatoInvalidoException("La cantidad solicitada supera las existencias disponibles");
+            throw new DatoInvalidoException("La cantidad debe ser menor o igual a la cantidad actual");
         this.cantidad -= cantidad;
     }
 

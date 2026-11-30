@@ -22,11 +22,24 @@ public class ValoresNumericosUtils {
 
     }
 
+
+
     public static void validarBigDecimalPositivo (BigDecimal numero, String mensaje){
 
         validarNumeroRequerido(numero, mensaje);
 
         if (numero.compareTo(BigDecimal.ZERO) <= 0)
             throw new DatoInvalidoException(mensaje);
+    }
+
+
+    public static int convertirAEntero(Long numero, String mensaje) {
+        validarNumeroRequerido(numero, mensaje);
+
+        try {
+            return Math.toIntExact(numero);
+        } catch (ArithmeticException e) {
+            throw new DatoInvalidoException(mensaje);
+        }
     }
 }
