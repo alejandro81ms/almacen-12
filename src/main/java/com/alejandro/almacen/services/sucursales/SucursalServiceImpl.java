@@ -101,7 +101,7 @@ public class SucursalServiceImpl implements SucursalService{
         log.info("Validando nombre único...");
 
         if (sucursalRepository.existsByNombreIgnoreCase(request.nombre().trim()))
-            throw new ConflictoException("Ya existe una sucursal con el nombre de:" + request.nombre());
+            throw new ConflictoException("Ya existe una sucursal con el nombre de: " + request.nombre());
     }
 
     private void validarDatosUnicos(SucursalRequest request, Long id){

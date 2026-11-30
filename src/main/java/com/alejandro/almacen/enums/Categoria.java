@@ -22,7 +22,7 @@ public enum Categoria {
 
     public static Categoria obtenerCategoriaPorDescripcion(String descripcion){
 
-        StringCustomUtils.validarNoVacio(descripcion, "la descripción es requerida");
+        StringCustomUtils.validarNoVacio(descripcion, "La descripción es requerida");
 
         String descripcionNormalizada = StringCustomUtils.normalizarTexto(descripcion);
 
@@ -31,6 +31,6 @@ public enum Categoria {
                 return categoria;
         }
 
-        throw new DatoInvalidoException("No existe una categoria con la descripción: " + descripcion);
+        throw new DatoInvalidoException("No existe una categoría con la descripción: " + descripcion);
     }
 }

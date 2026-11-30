@@ -14,12 +14,12 @@ import com.alejandro.almacen.mappers.VentaMapper;
 import com.alejandro.almacen.repositories.ProductoRepository;
 import com.alejandro.almacen.repositories.SucursalRepository;
 import com.alejandro.almacen.repositories.VentaRepository;
+import com.alejandro.almacen.utils.ValoresNumericosUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.List;
 
 
@@ -59,11 +59,10 @@ public class VentaServiceImpl implements VentaService {
     @Override
     @Transactional(readOnly = true)
     public VentaResponse obtenerPorIdActiva(Long id) {
-        Venta venta = ventaRepository.findById(id)
-                .filter(v -> v.getEstadoVenta() == EstadoVenta.REGISTRADA)
+        return ventaRepository.findByIdAndEstadoVenta(id, EstadoVenta.REGISTRADA)
+                .map(ventaMapper::entidadAResponse)
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "Venta activa no encontrada con id: " + id));
-        return  ventaMapper.entidadAResponse(venta);
     }
 
     @Override
@@ -72,21 +71,16 @@ public class VentaServiceImpl implements VentaService {
                 .orElseThrow(() -> new RecursoNoEncontradoException(
                         "Sucursal no encontrada con id: " + request.idSucursal()));
 
-        Venta venta = ventaMapper.requestAEntidad(request, LocalDate.now(), sucursal);
+        Venta venta = ventaMapper.requestAEntidad(request, sucursal);
 
         for (DetalleVentaRequest detalleRequest : request.productos()){
             Producto producto = productoRepository.findById(detalleRequest.idProducto())
                     .orElseThrow(() -> new RecursoNoEncontradoException(
                             "Producto no encontrado con id:" + detalleRequest.idProducto()
                     ));
-            Long cantidadSolicitada = detalleRequest.cantidadProducto();
-
-            if (cantidadSolicitada == null ||cantidadSolicitada <= 0 ||cantidadSolicitada > Integer.MAX_VALUE){
-                throw new DatoInvalidoException(
-                        "La cantidad del producto está fuera del rango permitido");
-            }
-
-            int cantidad = cantidadSolicitada.intValue();
+            int cantidad = ValoresNumericosUtils.convertirAEntero(
+                    detalleRequest.cantidadProducto(),
+                    "La cantidad del producto está fuera del rango permitido");
             producto.descontarCantidad(cantidad);
 
             DetalleVenta detalle = DetalleVenta.crear(producto,cantidad);
@@ -106,9 +100,12 @@ public class VentaServiceImpl implements VentaService {
         Venta venta = obtenerVentaOException(id);
         venta.cancelar();
 
-        for (DetalleVenta detalle : venta.getDetalleVentas()){
-            detalle.getProducto().aumentarCantidad(detalle.getCantidadProducto());
+        for (DetalleVenta detalle : venta.getDetalleVentas()) {
+            Producto producto = detalle.getProducto();
+            producto.aumentarCantidad(detalle.getCantidadProducto());
+            productoRepository.save(producto);
         }
+        ventaRepository.save(venta);
         log.info("Venta cancelada con id: {}", venta.getId());
 
     }
